@@ -1,0 +1,85 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/core",
+  "crates/domain",
+  "crates/exchange-indodax",
+  "crates/market-data",
+  "crates/strategy-engine",
+  "crates/risk-engine",
+  "crates/ai-council",
+  "crates/execution-engine",
+  "crates/portfolio",
+  "crates/journal",
+  "crates/notifier",
+  "apps/api",
+  "apps/worker",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Indodax AI Trading Bot Team"]
+license = "MIT OR Apache-2.0"
+rust-version = "1.75"
+
+[workspace.dependencies]
+# Async runtime
+tokio = { version = "1.36", features = ["full"] }
+
+# Web framework
+axum = { version = "0.7", features = ["macros"] }
+tower = { version = "0.4", features = ["util"] }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+
+# Serialization
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+
+# HTTP client
+reqwest = { version = "0.12", features = ["json", "native-tls"] }
+
+# Database
+sqlx = { version = "0.8", features = ["runtime-tokio", "postgres", "uuid", "chrono", "rust_decimal", "tls-native-tls"] }
+
+# Redis
+redis = { version = "0.25", features = ["tokio-comp", "connection-manager"] }
+
+# Tracing / logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Error handling
+thiserror = "1.0"
+anyhow = "1.0"
+
+# Config
+config = "0.14"
+
+# Decimal / money
+rust_decimal = { version = "1.34", features = ["serde", "serde-with-str"] }
+rust_decimal_macros = "1.34"
+
+# Time / dates
+chrono = { version = "0.4", features = ["serde"] }
+time = { version = "0.3", features = ["serde"] }
+
+# UUID
+uuid = { version = "1.7", features = ["v4", "serde", "v1"] }
+
+# OpenAPI docs
+utoipa = { version = "4.2", features = ["axum_extras"] }
+
+# Utilities
+async-trait = "0.1"
+validator = { version = "0.18", features = ["derive"] }
+bytes = "1.6"
+futures = "0.3"
+parking_lot = "0.12"
+once_cell = "1.19"
+tracing-appender = "0.2"
+itertools = "0.13"
+hmac = "0.12"
+sha2 = "0.10"
+hex = "0.4"

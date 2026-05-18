@@ -1,0 +1,39 @@
+# Build artifacts
+target/
+dist/
+*.egg-info/
+node_modules/
+.vite/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets
+.env
+.env.local
+.env.production
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Rust
+Cargo.lock  # only for binary crates; workspace lock is OK
+.rsperf
+
+# Logs
+*.log
+logs/
+
+# Docker
+.docker/
+
+# Temp
+*.tmp
+*.bak
+*.orig
