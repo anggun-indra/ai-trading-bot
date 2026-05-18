@@ -1,12 +1,14 @@
 //! Signal generator — combines strategies and produces trade signals.
 
-use uuid::Uuid;
-use chrono::{Utc, Duration};
+use chrono::{Duration, Utc};
 use rust_decimal::Decimal;
+use uuid::Uuid;
 
-use domain::types::*;
+use crate::strategies::{
+    BollingerStrategy, MacdStrategy, RsiStrategy, SignalRecommendation, Strategy,
+};
 use domain::enums::*;
-use crate::strategies::{Strategy, RsiStrategy, MacdStrategy, BollingerStrategy, SignalRecommendation};
+use domain::types::*;
 
 /// Combines multiple strategies and emits trading signals.
 pub struct SignalGenerator {

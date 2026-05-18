@@ -1,8 +1,8 @@
 //! API server entry point.
 
 use axum::serve;
-use tokio::net::TcpListener;
 use std::path::Path;
+use tokio::net::TcpListener;
 use tower_http::trace::TraceLayer;
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
 
@@ -33,7 +33,9 @@ async fn main() -> anyhow::Result<()> {
 
     // Safety check: warn if live trading might be enabled
     if !config.app.paper_only {
-        tracing::warn!("PAPER_ONLY is FALSE — bot may execute real trades. Ensure this is intentional.");
+        tracing::warn!(
+            "PAPER_ONLY is FALSE — bot may execute real trades. Ensure this is intentional."
+        );
     }
 
     // Connect to PostgreSQL
@@ -66,7 +68,8 @@ async fn main() -> anyhow::Result<()> {
     // Start server
     let api_config = ApiConfig::default();
     let addr = api_config.addr();
-    let listener = TcpListener::bind(&addr).await
+    let listener = TcpListener::bind(&addr)
+        .await
         .map_err(|e| anyhow::anyhow!("failed to bind to {}: {}", addr, e))?;
 
     tracing::info!("API server listening on http://{}", addr);
@@ -78,14 +81,14 @@ async fn main() -> anyhow::Result<()> {
 
 async fn run_migrations(pool: &sqlx::PgPool) -> anyhow::Result<()> {
     // Run all SQL migrations from the migrations directory
-    let migration_files = [
-        "migrations/001_initial_schema.sql",
-    ];
+    let migration_files = ["migrations/001_initial_schema.sql"];
 
     for file in migration_files {
         if Path::new(file).exists() {
             let sql = tokio::fs::read_to_string(file).await?;
-            sqlx::raw_sql(&sql).execute(pool).await
+            sqlx::raw_sql(&sql)
+                .execute(pool)
+                .await
                 .map_err(|e| anyhow::anyhow!("migration {} failed: {}", file, e))?;
             tracing::info!("ran migration: {}", file);
         }

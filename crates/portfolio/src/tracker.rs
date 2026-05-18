@@ -2,13 +2,13 @@
 //!
 //! For production: use Redis for shared state across workers.
 
+use rust_decimal::Decimal;
 use std::collections::HashMap;
 use std::sync::RwLock;
-use rust_decimal::Decimal;
 use uuid::Uuid;
 
-use domain::types::*;
 use domain::enums::*;
+use domain::types::*;
 
 /// In-memory portfolio tracker.
 pub struct PortfolioTracker {

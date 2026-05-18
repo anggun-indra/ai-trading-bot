@@ -3,8 +3,8 @@
 //! Each strategy takes feature vectors and returns a signal or None.
 //! No external state, no randomness, fully auditable.
 
-use domain::types::*;
 use domain::enums::*;
+use domain::types::*;
 use rust_decimal::Decimal;
 
 /// Strategy trait — implement this to add new signal-generating strategies.
@@ -22,7 +22,7 @@ pub struct RsiStrategy {
 impl Default for RsiStrategy {
     fn default() -> Self {
         Self {
-            oversold_threshold: Decimal::new(3000, 4), // 30.00
+            oversold_threshold: Decimal::new(3000, 4),   // 30.00
             overbought_threshold: Decimal::new(7000, 4), // 70.00
         }
     }

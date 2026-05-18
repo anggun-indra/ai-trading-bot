@@ -1,20 +1,20 @@
 //! Shared application state — injected into all handlers.
 
-use std::sync::{Arc, Mutex};
-use std::collections::HashMap;
-use sqlx::PgPool;
 use redis::aio::ConnectionManager;
+use sqlx::PgPool;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use uuid::Uuid;
 
+use ai_council::MockCouncil;
 use domain::config::AppConfig;
+use domain::types::RiskConfig;
 use domain::types::{Order, TradingSignal};
 use exchange_indodax::{trait_::ExchangeClient, MockExchangeClient};
-use risk_engine::RiskChecker;
-use domain::types::RiskConfig;
-use ai_council::MockCouncil;
 use journal::JournalRepository;
-use portfolio::PortfolioTracker;
 use notifier::Notifier;
+use portfolio::PortfolioTracker;
+use risk_engine::RiskChecker;
 
 /// In-memory signal store — production: replace with DB-backed store.
 pub type SignalStore = Arc<Mutex<HashMap<Uuid, TradingSignal>>>;
@@ -41,11 +41,7 @@ pub struct AppState {
 }
 
 impl AppState {
-    pub fn new(
-        config: AppConfig,
-        db_pool: PgPool,
-        redis: ConnectionManager,
-    ) -> Self {
+    pub fn new(config: AppConfig, db_pool: PgPool, redis: ConnectionManager) -> Self {
         // Always use mock exchange in MVP
         let exchange: Arc<dyn ExchangeClient> = Arc::new(MockExchangeClient::new());
 

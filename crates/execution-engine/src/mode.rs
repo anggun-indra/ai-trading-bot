@@ -1,8 +1,8 @@
 //! Execution modes — paper/semi-auto/live gate.
 
-use domain::enums::ExecutionMode;
 use domain::config::can_trade_live;
 use domain::config::AppConfig;
+use domain::enums::ExecutionMode;
 
 /// Check if a specific execution mode is allowed given the app config.
 pub fn is_mode_allowed(mode: ExecutionMode, config: &AppConfig) -> bool {
@@ -38,13 +38,10 @@ impl ExecutionGate {
     /// Get the highest allowed execution mode.
     pub fn highest_allowed(&self) -> Option<ExecutionMode> {
         // Order: Live > SemiAuto > Paper
-        self.allowed_modes
-            .iter()
-            .copied()
-            .max_by_key(|m| match m {
-                ExecutionMode::Paper => 0,
-                ExecutionMode::SemiAuto => 1,
-                ExecutionMode::Live => 2,
-            })
+        self.allowed_modes.iter().copied().max_by_key(|m| match m {
+            ExecutionMode::Paper => 0,
+            ExecutionMode::SemiAuto => 1,
+            ExecutionMode::Live => 2,
+        })
     }
 }

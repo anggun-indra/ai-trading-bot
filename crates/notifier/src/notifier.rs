@@ -44,16 +44,14 @@ impl Notifier {
             Severity::Critical,
             "EMERGENCY STOP TRIGGERED",
             "All trading halted. Review dashboard immediately.",
-        ).await;
+        )
+        .await;
     }
 
     /// Notify on risk limit breach.
     pub async fn notify_risk_limit_breach(&self, reason: &str) {
-        self.notify(
-            Severity::Error,
-            "Risk Limit Breach",
-            reason,
-        ).await;
+        self.notify(Severity::Error, "Risk Limit Breach", reason)
+            .await;
     }
 
     /// Notify on signal rejection.
@@ -61,8 +59,12 @@ impl Notifier {
         self.notify(
             Severity::Warning,
             "Signal Rejected",
-            &format!("Signal {} for {} rejected: {}", signal.id, signal.pair, reason),
-        ).await;
+            &format!(
+                "Signal {} for {} rejected: {}",
+                signal.id, signal.pair, reason
+            ),
+        )
+        .await;
     }
 }
 

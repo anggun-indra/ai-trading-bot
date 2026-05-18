@@ -11,14 +11,14 @@
 //! - Emergency stop / resume
 
 mod config;
-mod state;
-mod routes;
 mod handlers;
-pub use handlers::{CreateOrderRequest, validate_request};
+mod routes;
+mod state;
+pub use handlers::{validate_request, CreateOrderRequest};
 // validate_request intentionally re-exported for test + future use
 mod error;
 mod validation;
 
 pub use config::ApiConfig;
-pub use state::AppState;
 pub use routes::create_router;
+pub use state::AppState;

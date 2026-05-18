@@ -17,8 +17,8 @@ use super::enums::*;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TradingPair {
     pub symbol: String,
-    pub base: String,   // e.g. "BTC"
-    pub quote: String,  // e.g. "IDR"
+    pub base: String,  // e.g. "BTC"
+    pub quote: String, // e.g. "IDR"
 }
 
 impl TradingPair {
@@ -100,7 +100,7 @@ pub struct TradingSignal {
     pub id: Uuid,
     pub pair: String,
     pub direction: TradeDirection,
-    pub strength: Decimal,       // 0.0 – 1.0
+    pub strength: Decimal, // 0.0 – 1.0
     pub entry_price: Decimal,
     pub stop_loss: Decimal,
     pub take_profit: Decimal,
@@ -126,7 +126,7 @@ pub struct PlaceOrderRequest {
     pub pair: String,
     pub side: OrderSide,
     pub order_type: OrderType,
-    pub price: Option<Decimal>,   // None for market orders
+    pub price: Option<Decimal>, // None for market orders
     pub quantity: Decimal,
     pub stop_price: Option<Decimal>,
     pub signal_id: Option<Uuid>,

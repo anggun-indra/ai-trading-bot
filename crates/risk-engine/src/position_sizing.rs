@@ -18,7 +18,7 @@ pub struct PositionSizer {
 impl Default for PositionSizer {
     fn default() -> Self {
         Self {
-            risk_fraction: Decimal::new(1, 2), // 1%
+            risk_fraction: Decimal::new(1, 2),          // 1%
             max_position_idr: Decimal::new(500_000, 0), // 500K IDR
         }
     }
@@ -133,7 +133,7 @@ mod tests {
             Decimal::new(1_500_000_000_000, 0),
             TradeDirection::Long,
             Decimal::new(30_000, 0), // 30K IDR risk
-            Decimal::new(10, 0),      // 10 units
+            Decimal::new(10, 0),     // 10 units
         );
         assert!(sl < Decimal::new(1_500_000_000_000, 0)); // long stop below entry
     }

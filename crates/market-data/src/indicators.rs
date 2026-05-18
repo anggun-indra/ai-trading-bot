@@ -24,12 +24,10 @@ pub fn compute_rsi(prices: &[Decimal], period: u32) -> Result<Decimal, Indicator
         }
     }
 
-    let avg_gain = gains[gains.len() - period..]
-        .iter()
-        .sum::<Decimal>() / Decimal::new(period as i64, 0);
-    let avg_loss = losses[losses.len() - period..]
-        .iter()
-        .sum::<Decimal>() / Decimal::new(period as i64, 0);
+    let avg_gain =
+        gains[gains.len() - period..].iter().sum::<Decimal>() / Decimal::new(period as i64, 0);
+    let avg_loss =
+        losses[losses.len() - period..].iter().sum::<Decimal>() / Decimal::new(period as i64, 0);
 
     if avg_loss.is_zero() {
         return Ok(Decimal::new(100, 0));
@@ -49,8 +47,8 @@ pub fn compute_ema(prices: &[Decimal], period: usize) -> Result<Decimal, Indicat
     let multiplier = Decimal::new(2, 0) / Decimal::new((period + 1) as i64, 0);
 
     // Start with SMA for first EMA value
-    let first_sma: Decimal = prices[..period].iter().sum::<Decimal>()
-        / Decimal::new(period as i64, 0);
+    let first_sma: Decimal =
+        prices[..period].iter().sum::<Decimal>() / Decimal::new(period as i64, 0);
 
     let mut ema = first_sma;
     for price in &prices[period..] {
@@ -140,17 +138,24 @@ impl std::fmt::Display for IndicatorError {
 impl std::error::Error for IndicatorError {}
 
 /// Helper to compute a complete feature vector from price history.
-pub fn compute_features(prices: &[Decimal], pair: &str) -> Result<crate::FeatureVector, IndicatorError> {
+pub fn compute_features(
+    prices: &[Decimal],
+    pair: &str,
+) -> Result<crate::FeatureVector, IndicatorError> {
     let rsi = compute_rsi(prices, 14).ok();
     let sma_20 = compute_sma(prices, 20).ok();
     let sma_50 = if prices.len() >= 50 {
         compute_sma(prices, 50).ok()
-    } else { None };
+    } else {
+        None
+    };
     let ema_12 = compute_ema(prices, 12).ok();
     let ema_26 = compute_ema(prices, 26).ok();
 
-    let (macd, macd_signal, macd_hist) = compute_macd(prices, 12, 26, 9).unwrap_or((Decimal::ZERO, Decimal::ZERO, Decimal::ZERO));
-    let (bb_upper, bb_middle, bb_lower) = compute_bollinger(prices, 20, Decimal::new(2, 0)).unwrap_or((Decimal::ZERO, Decimal::ZERO, Decimal::ZERO));
+    let (macd, macd_signal, macd_hist) =
+        compute_macd(prices, 12, 26, 9).unwrap_or((Decimal::ZERO, Decimal::ZERO, Decimal::ZERO));
+    let (bb_upper, bb_middle, bb_lower) = compute_bollinger(prices, 20, Decimal::new(2, 0))
+        .unwrap_or((Decimal::ZERO, Decimal::ZERO, Decimal::ZERO));
 
     let volume_ratio = if prices.len() >= 20 {
         let avg: Decimal = prices[..20].iter().sum::<Decimal>() / Decimal::new(20, 0);
@@ -159,7 +164,9 @@ pub fn compute_features(prices: &[Decimal], pair: &str) -> Result<crate::Feature
         } else {
             None
         }
-    } else { None };
+    } else {
+        None
+    };
 
     Ok(crate::FeatureVector {
         pair: pair.to_string(),

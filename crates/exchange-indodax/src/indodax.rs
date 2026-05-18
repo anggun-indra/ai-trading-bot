@@ -20,10 +20,10 @@ use rust_decimal::Decimal;
 use sha2::Sha512;
 use uuid::Uuid;
 
-use domain::error::{Error, Result};
-use domain::types::*;
 use super::PlaceOrderRequest;
 use crate::trait_::ExchangeClient;
+use domain::error::{Error, Result};
+use domain::types::*;
 
 type HmacSha512 = Hmac<Sha512>;
 
@@ -96,16 +96,27 @@ impl IndodaxClient {
 
         let signature = self.sign(&post_body);
 
-        SignedRequest { signature, post_body }
+        SignedRequest {
+            signature,
+            post_body,
+        }
     }
 
     /// Execute a signed POST request to Indodax trade API.
-    async fn signed_post(&self, endpoint: &str, params: BTreeMap<&str, String>) -> Result<serde_json::Value> {
-        let SignedRequest { signature, post_body } = self.build_signed_request(params);
+    async fn signed_post(
+        &self,
+        endpoint: &str,
+        params: BTreeMap<&str, String>,
+    ) -> Result<serde_json::Value> {
+        let SignedRequest {
+            signature,
+            post_body,
+        } = self.build_signed_request(params);
 
         tracing::debug!(endpoint = %endpoint, "sending signed request to Indodax");
 
-        let resp = self.http_client
+        let resp = self
+            .http_client
             .post(format!("{}{}", self.trade_base, endpoint))
             .header("Key", &self.api_key)
             .header("Sign", &signature)
@@ -138,9 +149,11 @@ fn urlencoding(s: &str) -> String {
         match c {
             'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' | '~' => out.push(c),
             ' ' => out.push('+'),
-            _ => for byte in c.to_string().as_bytes() {
-                use std::fmt::Write;
-                write!(out, "%{:02X}", byte).unwrap();
+            _ => {
+                for byte in c.to_string().as_bytes() {
+                    use std::fmt::Write;
+                    write!(out, "%{:02X}", byte).unwrap();
+                }
             }
         }
     }
@@ -151,7 +164,8 @@ fn urlencoding(s: &str) -> String {
 impl ExchangeClient for IndodaxClient {
     async fn get_ticker(&self, pair: &str) -> Result<Ticker> {
         let url = format!("{}/{}/ticker", self.public_base, pair);
-        let resp = self.http_client
+        let resp = self
+            .http_client
             .get(&url)
             .send()
             .await
@@ -177,11 +191,31 @@ impl ExchangeClient for IndodaxClient {
         Ok(Ticker {
             pair: pair.to_string(),
             last,
-            bid: ticker["buy"].as_str().unwrap_or("0").parse().unwrap_or(last),
-            ask: ticker["sell"].as_str().unwrap_or("0").parse().unwrap_or(last),
-            high: ticker["high"].as_str().unwrap_or("0").parse().unwrap_or(last),
-            low: ticker["low"].as_str().unwrap_or("0").parse().unwrap_or(last),
-            volume: ticker["vol_idr"].as_str().unwrap_or("0").parse().unwrap_or(Decimal::ZERO),
+            bid: ticker["buy"]
+                .as_str()
+                .unwrap_or("0")
+                .parse()
+                .unwrap_or(last),
+            ask: ticker["sell"]
+                .as_str()
+                .unwrap_or("0")
+                .parse()
+                .unwrap_or(last),
+            high: ticker["high"]
+                .as_str()
+                .unwrap_or("0")
+                .parse()
+                .unwrap_or(last),
+            low: ticker["low"]
+                .as_str()
+                .unwrap_or("0")
+                .parse()
+                .unwrap_or(last),
+            volume: ticker["vol_idr"]
+                .as_str()
+                .unwrap_or("0")
+                .parse()
+                .unwrap_or(Decimal::ZERO),
             timestamp: Utc::now(),
         })
     }
@@ -212,7 +246,9 @@ impl ExchangeClient for IndodaxClient {
 
         let mut balances = Vec::new();
         for (asset, amount) in balances_raw.as_object().unwrap_or(&serde_json::Map::new()) {
-            let free: Decimal = amount.as_str().unwrap_or("0")
+            let free: Decimal = amount
+                .as_str()
+                .unwrap_or("0")
                 .parse()
                 .unwrap_or(Decimal::ZERO);
             if free > Decimal::ZERO {
@@ -243,7 +279,10 @@ impl ExchangeClient for IndodaxClient {
         let mut params = BTreeMap::new();
         params.insert("pair", pair_str);
         params.insert("type", side_str.to_string());
-        params.insert("price", request.price.map(|p| p.to_string()).unwrap_or_default());
+        params.insert(
+            "price",
+            request.price.map(|p| p.to_string()).unwrap_or_default(),
+        );
         params.insert("quantity", request.quantity.to_string());
         params.insert("timestamp", Utc::now().timestamp().to_string());
         params.insert("recv_window", "10000".to_string());
@@ -319,7 +358,9 @@ impl ExchangeClient for IndodaxClient {
 
         // Parse order from history
         let returns = &resp["return"];
-        let order_data = returns.get(order_id).or_else(|| returns.get("orders").and_then(|a| a.as_array()?.first()));
+        let order_data = returns
+            .get(order_id)
+            .or_else(|| returns.get("orders").and_then(|a| a.as_array()?.first()));
 
         let pair = order_data
             .and_then(|o| o.get("pair"))
@@ -371,7 +412,8 @@ impl ExchangeClient for IndodaxClient {
 
     async fn get_pairs(&self) -> Result<Vec<TradingPair>> {
         let url = format!("{}/pairs", self.public_base);
-        let resp = self.http_client
+        let resp = self
+            .http_client
             .get(&url)
             .send()
             .await
@@ -409,11 +451,7 @@ mod tests {
 
     #[test]
     fn test_sign_produces_hex() {
-        let client = IndodaxClient::new(
-            "test_key".to_string(),
-            "test_secret".to_string(),
-            true,
-        );
+        let client = IndodaxClient::new("test_key".to_string(), "test_secret".to_string(), true);
         let sig = client.sign("pair=btc_idr&type=buy");
         assert_eq!(sig.len(), 128); // SHA512 = 64 bytes = 128 hex chars
         assert!(sig.chars().all(|c| c.is_ascii_hexdigit()));

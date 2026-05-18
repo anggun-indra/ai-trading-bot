@@ -5,8 +5,8 @@
 use chrono::Utc;
 use rust_decimal::Decimal;
 
-use domain::types::*;
 use domain::enums::*;
+use domain::types::*;
 
 /// Risk checker — deterministic validation of signals and orders.
 pub struct RiskChecker {
@@ -72,7 +72,8 @@ impl RiskChecker {
         // 5. Check liquidity — requires market data
         // 6. Check pair whitelist
         if !self.config.allowed_pairs.is_empty()
-            && !self.config.allowed_pairs.contains(&signal.pair) {
+            && !self.config.allowed_pairs.contains(&signal.pair)
+        {
             violations.push(format!("pair {} not in allowed list", signal.pair));
         }
 
@@ -132,7 +133,9 @@ impl RiskChecker {
                 .to_string()
                 .parse::<i32>()
                 .unwrap_or(0)
-        } else { 0 };
+        } else {
+            0
+        };
 
         if spread_bps > self.config.max_spread_bps as i32 {
             violations.push(format!(
@@ -144,8 +147,10 @@ impl RiskChecker {
         // Entry price must be within reasonable range of last price
         if !signal.entry_price.is_zero() {
             let deviation = ((signal.entry_price - ticker.last).abs() / ticker.last
-                * Decimal::new(10000, 0)).round_dp(0);
-            if deviation > Decimal::new(200, 0) { // 2%
+                * Decimal::new(10000, 0))
+            .round_dp(0);
+            if deviation > Decimal::new(200, 0) {
+                // 2%
                 violations.push(format!(
                     "entry price deviation {:.2}% too large from last",
                     deviation
@@ -163,9 +168,9 @@ impl RiskChecker {
         if loss_ratio >= Decimal::new(9, 1) {
             RiskLevel::Critical // ≥90%
         } else if loss_ratio >= Decimal::new(7, 1) {
-            RiskLevel::High     // ≥70%
+            RiskLevel::High // ≥70%
         } else if loss_ratio >= Decimal::new(5, 1) {
-            RiskLevel::Medium   // ≥50%
+            RiskLevel::Medium // ≥50%
         } else {
             RiskLevel::Low
         }
@@ -235,12 +240,17 @@ mod tests {
     #[test]
     fn test_signal_rejected_when_daily_limit_reached() {
         let config = make_config();
-        let checker = RiskChecker::new(config)
-            .with_stats(DailyStats { orders_today: 20, ..Default::default() });
+        let checker = RiskChecker::new(config).with_stats(DailyStats {
+            orders_today: 20,
+            ..Default::default()
+        });
         let signal = make_signal("btc_idr");
         let result = checker.check_signal(&signal);
         assert_eq!(result.outcome, RiskOutcome::Rejected);
-        assert!(result.violations.iter().any(|v| v.contains("daily order limit")));
+        assert!(result
+            .violations
+            .iter()
+            .any(|v| v.contains("daily order limit")));
     }
 
     #[test]
@@ -279,11 +289,10 @@ mod tests {
     #[test]
     fn test_risk_level_calculation() {
         let config = make_config();
-        let checker = RiskChecker::new(config)
-            .with_stats(DailyStats {
-                loss_today_idr: Decimal::new(100_000, 0),
-                ..Default::default()
-            });
+        let checker = RiskChecker::new(config).with_stats(DailyStats {
+            loss_today_idr: Decimal::new(100_000, 0),
+            ..Default::default()
+        });
         // 100K / 200K = 50% → Medium
         assert_eq!(checker.current_risk_level(), RiskLevel::Medium);
     }

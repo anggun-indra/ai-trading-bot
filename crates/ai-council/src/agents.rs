@@ -5,8 +5,8 @@
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
-use domain::types::*;
 use domain::enums::*;
+use domain::types::*;
 
 /// Response from a single council agent.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -92,19 +92,17 @@ impl Agent for MarketRegimeAgent {
                 return AgentResponse::reject(
                     self.name(),
                     0.85,
-                    &format!("Market volatility too high: daily range {} exceeds max {}",
-                        daily_range, self.max_volatility),
+                    &format!(
+                        "Market volatility too high: daily range {} exceeds max {}",
+                        daily_range, self.max_volatility
+                    ),
                 );
             }
         }
 
         // Check signal expiry
         if signal.expires_at < chrono::Utc::now() {
-            return AgentResponse::reject(
-                self.name(),
-                0.95,
-                "Signal has expired",
-            );
+            return AgentResponse::reject(self.name(), 0.95, "Signal has expired");
         }
 
         // Check signal strength
@@ -116,11 +114,7 @@ impl Agent for MarketRegimeAgent {
             );
         }
 
-        AgentResponse::approve(
-            self.name(),
-            0.80,
-            "Market conditions acceptable",
-        )
+        AgentResponse::approve(self.name(), 0.80, "Market conditions acceptable")
     }
 }
 
@@ -162,26 +156,14 @@ impl Agent for RiskLimitAgent {
         }
 
         if signal.stop_loss.is_zero() {
-            return AgentResponse::reject(
-                self.name(),
-                0.95,
-                "No stop loss defined",
-            );
+            return AgentResponse::reject(self.name(), 0.95, "No stop loss defined");
         }
 
         if signal.take_profit.is_zero() {
-            return AgentResponse::reject(
-                self.name(),
-                0.95,
-                "No take profit defined",
-            );
+            return AgentResponse::reject(self.name(), 0.95, "No take profit defined");
         }
 
-        AgentResponse::approve(
-            self.name(),
-            0.85,
-            "Risk parameters within limits",
-        )
+        AgentResponse::approve(self.name(), 0.85, "Risk parameters within limits")
     }
 }
 
@@ -212,11 +194,7 @@ impl Agent for TechnicalQualityAgent {
         // Check RSI is in valid range
         if let Some(rsi) = features.rsi_14 {
             if rsi > rust_decimal::Decimal::new(10000, 4) {
-                return AgentResponse::reject(
-                    self.name(),
-                    0.75,
-                    "RSI value out of valid range",
-                );
+                return AgentResponse::reject(self.name(), 0.75, "RSI value out of valid range");
             }
         }
 
@@ -226,7 +204,10 @@ impl Agent for TechnicalQualityAgent {
             features.macd.is_some(),
             features.sma_20.is_some(),
             features.bb_upper.is_some(),
-        ].iter().filter(|&&x| x).count();
+        ]
+        .iter()
+        .filter(|&&x| x)
+        .count();
 
         if indicator_count < 2 {
             return AgentResponse::abstain(
@@ -235,10 +216,6 @@ impl Agent for TechnicalQualityAgent {
             );
         }
 
-        AgentResponse::approve(
-            self.name(),
-            0.78,
-            "Technical quality acceptable",
-        )
+        AgentResponse::approve(self.name(), 0.78, "Technical quality acceptable")
     }
 }

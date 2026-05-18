@@ -13,7 +13,7 @@ pub struct CreateOrderRequest {
     #[validate(length(min = 1))]
     pub side: String,
 
-    pub quantity: String,    // decimal as string to avoid float
+    pub quantity: String, // decimal as string to avoid float
 
     // Optional
     pub price: Option<String>,
@@ -123,7 +123,10 @@ mod tests {
             stop_price: None,
             signal_id: None,
         };
-        assert_eq!(req.parsed_quantity(), Some(rust_decimal::Decimal::new(15, 1)));
+        assert_eq!(
+            req.parsed_quantity(),
+            Some(rust_decimal::Decimal::new(15, 1))
+        );
     }
 
     #[test]

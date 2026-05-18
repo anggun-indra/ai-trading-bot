@@ -6,12 +6,14 @@
 //! - Maintain in-memory cache with TTL
 //! - Feed feature vectors to strategy engine
 
-pub mod indicators;
-pub mod fetcher;
 pub mod cache;
+pub mod fetcher;
+pub mod indicators;
 
-pub use indicators::*;
-pub use indicators::{compute_rsi, compute_ema, compute_sma, compute_macd, compute_bollinger, compute_features};
-pub use fetcher::*;
 pub use cache::*;
 pub use domain::types::FeatureVector;
+pub use fetcher::*;
+pub use indicators::*;
+pub use indicators::{
+    compute_bollinger, compute_ema, compute_features, compute_macd, compute_rsi, compute_sma,
+};

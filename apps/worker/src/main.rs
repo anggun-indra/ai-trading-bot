@@ -11,17 +11,17 @@ use std::sync::Arc;
 use tokio::time::{interval, Duration};
 use tracing_subscriber::EnvFilter;
 
-use domain::config::AppConfig;
-use exchange_indodax::{MockExchangeClient, trait_::ExchangeClient};
-use market_data::MarketCache;
-use strategy_engine::SignalGenerator;
-use domain::types::RiskConfig;
-use risk_engine::{RiskChecker, DailyStats};
 use ai_council::MockCouncil;
-use journal::JournalRepository;
-use portfolio::PortfolioTracker;
-use notifier::Notifier;
+use domain::config::AppConfig;
+use domain::types::RiskConfig;
+use exchange_indodax::{trait_::ExchangeClient, MockExchangeClient};
 use execution_engine::PaperExecutor;
+use journal::JournalRepository;
+use market_data::MarketCache;
+use notifier::Notifier;
+use portfolio::PortfolioTracker;
+use risk_engine::{DailyStats, RiskChecker};
+use strategy_engine::SignalGenerator;
 
 pub struct TradingWorker {
     config: AppConfig,
@@ -90,7 +90,10 @@ impl TradingWorker {
         );
 
         // Record startup journal event
-        let _ = self.journal.record_system_event("WORKER_STARTED", "Worker started").await;
+        let _ = self
+            .journal
+            .record_system_event("WORKER_STARTED", "Worker started")
+            .await;
 
         // Market polling loop
         let this_market = self.clone();
@@ -116,7 +119,10 @@ impl TradingWorker {
         drop(self.shutdown_tx.clone());
 
         // Record shutdown journal event
-        let _ = self.journal.record_system_event("WORKER_STOPPED", "Worker stopped via shutdown signal").await;
+        let _ = self
+            .journal
+            .record_system_event("WORKER_STOPPED", "Worker stopped via shutdown signal")
+            .await;
 
         // Abort running loops
         market_handle.abort();
@@ -145,7 +151,8 @@ impl TradingWorker {
             for pair in &self.watch_pairs {
                 match self.exchange.get_ticker(pair).await {
                     Ok(ticker) => {
-                        self.cache.set_ticker(pair, ticker.clone(), Duration::from_secs(30));
+                        self.cache
+                            .set_ticker(pair, ticker.clone(), Duration::from_secs(30));
                         tracing::debug!(pair = %pair, last = %ticker.last, "ticker updated");
                     }
                     Err(e) => {
@@ -173,7 +180,9 @@ impl TradingWorker {
 
             for pair in &self.watch_pairs {
                 // Check kill switch between pairs
-                if self.config.app.kill_switch { break; }
+                if self.config.app.kill_switch {
+                    break;
+                }
 
                 self.process_signal_for_pair(pair).await;
             }
@@ -205,7 +214,10 @@ impl TradingWorker {
         };
 
         // Record signal generation in journal
-        let _ = self.journal.record_signal(&signal, "GENERATED", "Worker signal generation loop").await;
+        let _ = self
+            .journal
+            .record_signal(&signal, "GENERATED", "Worker signal generation loop")
+            .await;
 
         // Run risk check (deterministic — has veto power)
         let result = {
@@ -215,8 +227,14 @@ impl TradingWorker {
 
         if result.outcome == domain::enums::RiskOutcome::Rejected {
             tracing::info!(signal_id = %signal.id, violations = ?result.violations, "signal rejected by risk engine");
-            let _ = self.journal.record_rejection(&signal, &result.violations).await;
-            let _ = self.notifier.notify_signal_rejected(&signal, &result.violations.join("; ")).await;
+            let _ = self
+                .journal
+                .record_rejection(&signal, &result.violations)
+                .await;
+            let _ = self
+                .notifier
+                .notify_signal_rejected(&signal, &result.violations.join("; "))
+                .await;
             return;
         }
 
@@ -232,16 +250,23 @@ impl TradingWorker {
                 serde_json::json!({"agent": a.agent, "vote": format!("{:?}", a.vote), "confidence": a.confidence})
             }).collect::<Vec<_>>(),
         });
-        let _ = self.journal.record(
-            "ai_review",
-            Some(&signal.pair),
-            Some(signal.id),
-            None,
-            domain::enums::ExecutionMode::Paper,
-            format!("{:?}", ai_approved.final_vote).as_str(),
-            &format!("AI council: {} agents, confidence {:.2}", ai_approved.agents.len(), ai_approved.confidence_avg),
-            Some(ai_meta),
-        ).await;
+        let _ = self
+            .journal
+            .record(
+                "ai_review",
+                Some(&signal.pair),
+                Some(signal.id),
+                None,
+                domain::enums::ExecutionMode::Paper,
+                format!("{:?}", ai_approved.final_vote).as_str(),
+                &format!(
+                    "AI council: {} agents, confidence {:.2}",
+                    ai_approved.agents.len(),
+                    ai_approved.confidence_avg
+                ),
+                Some(ai_meta),
+            )
+            .await;
 
         // Re-validate with risk engine after AI review (deterministic engine has veto)
         if ai_approved.final_vote == domain::enums::CouncilVote::Reject {
@@ -270,33 +295,51 @@ impl TradingWorker {
         match paper.execute(&order_request).await {
             Ok(order) => {
                 tracing::info!(order_id = %order.id, pair = %order.pair, "paper order executed");
-                let _ = self.journal.record_order(&order, "FILLED", "Worker auto-execution (paper mode)").await;
-                let _ = self.notifier.notify(notifier::Severity::Info, "Order Filled", &format!("Paper order {} filled for {}", order.id, order.pair)).await;
+                let _ = self
+                    .journal
+                    .record_order(&order, "FILLED", "Worker auto-execution (paper mode)")
+                    .await;
+                let _ = self
+                    .notifier
+                    .notify(
+                        notifier::Severity::Info,
+                        "Order Filled",
+                        &format!("Paper order {} filled for {}", order.id, order.pair),
+                    )
+                    .await;
             }
             Err(e) => {
                 tracing::error!(signal_id = %signal.id, error = %e, "failed to execute paper order");
-                let _ = self.journal.record(
-                    "order_error",
-                    Some(&signal.pair),
-                    Some(signal.id),
-                    None,
-                    domain::enums::ExecutionMode::Paper,
-                    "FAILED",
-                    &format!("execution error: {}", e),
-                    None,
-                ).await;
+                let _ = self
+                    .journal
+                    .record(
+                        "order_error",
+                        Some(&signal.pair),
+                        Some(signal.id),
+                        None,
+                        domain::enums::ExecutionMode::Paper,
+                        "FAILED",
+                        &format!("execution error: {}", e),
+                        None,
+                    )
+                    .await;
             }
         }
     }
 
     /// Build synthetic price history from current price.
     /// Production: replace with real aggregated OHLCV data.
-    fn build_price_history(&self, current_price: &rust_decimal::Decimal) -> Vec<rust_decimal::Decimal> {
+    fn build_price_history(
+        &self,
+        current_price: &rust_decimal::Decimal,
+    ) -> Vec<rust_decimal::Decimal> {
         let multipliers = [
-            99, 99, 100, 100, 100, 100, 100, 100, 100, 100,
-            100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+            99, 99, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+            100, 100, 100,
         ];
-        multipliers.map(|m| *current_price * rust_decimal::Decimal::new(m, 2)).to_vec()
+        multipliers
+            .map(|m| *current_price * rust_decimal::Decimal::new(m, 2))
+            .to_vec()
     }
 
     /// Check and reset daily stats at midnight.
@@ -324,7 +367,10 @@ impl TradingWorker {
                     let mut checker = self.risk_checker.write();
                     checker.update_stats(DailyStats::default());
                 }
-                let _ = self.journal.record_system_event("DAILY_RESET", "Daily trading stats reset").await;
+                let _ = self
+                    .journal
+                    .record_system_event("DAILY_RESET", "Daily trading stats reset")
+                    .await;
             }
         }
     }
@@ -400,7 +446,9 @@ async fn run_migrations(pool: &sqlx::PgPool) -> anyhow::Result<()> {
     for file in migration_files {
         if std::path::Path::new(file).exists() {
             let sql = tokio::fs::read_to_string(file).await?;
-            sqlx::raw_sql(&sql).execute(pool).await
+            sqlx::raw_sql(&sql)
+                .execute(pool)
+                .await
                 .map_err(|e| anyhow::anyhow!("migration {} failed: {}", file, e))?;
             tracing::info!("ran migration: {}", file);
         }

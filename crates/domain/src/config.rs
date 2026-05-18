@@ -3,10 +3,9 @@
 //! Safety flags are always set to safe defaults. Live trading must be
 //! explicitly enabled.
 
-use std::env;
 use rust_decimal::Decimal;
 use serde::Deserialize;
-
+use std::env;
 
 /// Root application configuration.
 #[derive(Debug, Clone, Deserialize)]
@@ -97,12 +96,12 @@ impl Default for AppConfig {
                     .unwrap_or(false),
             },
             database: DatabaseSection {
-                url: env::var("DATABASE_URL")
-                    .unwrap_or_else(|_| "postgres://botuser:botpass@localhost:5432/tradingbot".into()),
+                url: env::var("DATABASE_URL").unwrap_or_else(|_| {
+                    "postgres://botuser:botpass@localhost:5432/tradingbot".into()
+                }),
             },
             redis: RedisSection {
-                url: env::var("REDIS_URL")
-                    .unwrap_or_else(|_| "redis://localhost:6379".into()),
+                url: env::var("REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379".into()),
             },
             exchange: ExchangeSection {
                 public_api: env::var("INDODAX_PUBLIC_API")
@@ -124,12 +123,9 @@ impl Default for AppConfig {
                     .unwrap_or_else(|_| "claude-3-5-sonnet-latest".into()),
             },
             logging: LoggingSection {
-                level: env::var("RUST_LOG")
-                    .unwrap_or_else(|_| "info,trading_bot=debug".into()),
-                format: env::var("LOG_FORMAT")
-                    .unwrap_or_else(|_| "pretty".into()),
-                dir: env::var("LOG_DIR")
-                    .unwrap_or_else(|_| "./logs".into()),
+                level: env::var("RUST_LOG").unwrap_or_else(|_| "info,trading_bot=debug".into()),
+                format: env::var("LOG_FORMAT").unwrap_or_else(|_| "pretty".into()),
+                dir: env::var("LOG_DIR").unwrap_or_else(|_| "./logs".into()),
             },
             risk: RiskSection {
                 max_risk_per_trade_idr: env::var("MAX_RISK_PER_TRADE_IDR")

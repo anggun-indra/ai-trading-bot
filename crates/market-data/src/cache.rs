@@ -50,7 +50,11 @@ impl MarketCache {
     pub fn get_ticker(&self, pair: &str) -> Option<Ticker> {
         let tickers = self.tickers.read().unwrap();
         tickers.get(pair).and_then(|e| {
-            if e.is_expired() { None } else { Some(e.value.clone()) }
+            if e.is_expired() {
+                None
+            } else {
+                Some(e.value.clone())
+            }
         })
     }
 
@@ -70,7 +74,11 @@ impl MarketCache {
     pub fn get_order_book(&self, pair: &str) -> Option<OrderBook> {
         let books = self.order_books.read().unwrap();
         books.get(pair).and_then(|e| {
-            if e.is_expired() { None } else { Some(e.value.clone()) }
+            if e.is_expired() {
+                None
+            } else {
+                Some(e.value.clone())
+            }
         })
     }
 

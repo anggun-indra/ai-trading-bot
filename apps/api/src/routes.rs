@@ -3,13 +3,13 @@
 //! All API routes are prefixed with /api. Health check is at /health (no prefix).
 
 use axum::{
-    routing::{get, post, put, delete},
+    routing::{delete, get, post, put},
     Router,
 };
 use tower_http::cors::CorsLayer;
 
-use super::state::AppState;
 use super::handlers::*;
+use super::state::AppState;
 
 pub fn create_router(state: AppState) -> Router {
     let cors = CorsLayer::permissive();
@@ -38,7 +38,10 @@ pub fn create_router(state: AppState) -> Router {
         .route("/api/bot/emergency-stop", post(emergency_stop_handler))
         .route("/api/bot/resume-paper", post(resume_paper_handler))
         // AI Council
-        .route("/api/council/review/:signal_id", get(council_review_handler))
+        .route(
+            "/api/council/review/:signal_id",
+            get(council_review_handler),
+        )
         // Portfolio
         .route("/api/portfolio/positions", get(portfolio_positions_handler))
         // System logs (SSE stream + query)

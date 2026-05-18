@@ -6,11 +6,11 @@
 //!
 //! Rule: mock first, real later.
 
-pub mod trait_;
-pub mod mock;
 pub mod indodax;
+pub mod mock;
+pub mod trait_;
 pub mod types;
 
-pub use mock::MockExchangeClient;
 pub use indodax::IndodaxClient;
+pub use mock::MockExchangeClient;
 pub use types::*;

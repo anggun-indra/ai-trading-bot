@@ -2,19 +2,19 @@
 //!
 //! All monetary values are simulated with Decimal. No real API calls.
 
-use std::sync::Arc;
-use std::collections::HashMap;
-use tokio::sync::RwLock;
 use async_trait::async_trait;
 use chrono::Utc;
 use rust_decimal::Decimal;
+use std::collections::HashMap;
+use std::sync::Arc;
+use tokio::sync::RwLock;
 use uuid::Uuid;
 
-use domain::error::{Error, Result};
-use domain::types::*;
-use domain::enums::*;
 use super::PlaceOrderRequest;
 use crate::trait_::ExchangeClient;
+use domain::enums::*;
+use domain::error::{Error, Result};
+use domain::types::*;
 
 /// In-memory order store for mock.
 type MockOrderStore = Arc<RwLock<HashMap<Uuid, Order>>>;
@@ -31,7 +31,7 @@ impl MockExchangeClient {
     pub fn new() -> Self {
         let mut balances = HashMap::new();
         balances.insert("IDR".into(), Decimal::new(10_000_000_000, 0)); // 10M IDR
-        balances.insert("BTC".into(), Decimal::new(100_000_000, 8));   // 1 BTC
+        balances.insert("BTC".into(), Decimal::new(100_000_000, 8)); // 1 BTC
         balances.insert("ETH".into(), Decimal::new(5_000_000_000, 8)); // 5 ETH
         balances.insert("XRP".into(), Decimal::new(10_000_000_000, 8)); // 10M XRP
         balances.insert("DOGE".into(), Decimal::new(1_000_000_000_000, 8)); // 1B DOGE
@@ -46,11 +46,11 @@ impl MockExchangeClient {
 
     fn mock_ticker(&self, pair: &str) -> Ticker {
         let (last, _base) = match pair {
-            "btc_idr" => (Decimal::new(1_500_000_000_000, 0), Decimal::new(1, 8)),  // 1.5B IDR/BTC
-            "eth_idr" => (Decimal::new(50_000_000_000, 0), Decimal::new(1, 8)),       // 50M IDR/ETH
-            "xrp_idr" => (Decimal::new(10_000_000, 0), Decimal::new(1, 8)),          // 10K IDR/XRP
-            "doge_idr" => (Decimal::new(5_000, 0), Decimal::new(1, 8)),              // 5K IDR/DOGE
-            "sol_idr" => (Decimal::new(3_000_000_000, 0), Decimal::new(1, 8)),       // 3M IDR/SOL
+            "btc_idr" => (Decimal::new(1_500_000_000_000, 0), Decimal::new(1, 8)), // 1.5B IDR/BTC
+            "eth_idr" => (Decimal::new(50_000_000_000, 0), Decimal::new(1, 8)),    // 50M IDR/ETH
+            "xrp_idr" => (Decimal::new(10_000_000, 0), Decimal::new(1, 8)),        // 10K IDR/XRP
+            "doge_idr" => (Decimal::new(5_000, 0), Decimal::new(1, 8)),            // 5K IDR/DOGE
+            "sol_idr" => (Decimal::new(3_000_000_000, 0), Decimal::new(1, 8)),     // 3M IDR/SOL
             _ => (Decimal::new(1_000_000_000, 0), Decimal::new(1, 8)),
         };
 

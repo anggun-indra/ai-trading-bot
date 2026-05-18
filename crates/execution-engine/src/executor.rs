@@ -7,11 +7,11 @@
 
 use std::sync::Arc;
 
+use super::mode::ExecutionGate;
+use domain::enums::*;
 use domain::error::Result;
 use domain::types::*;
-use domain::enums::*;
 use exchange_indodax::trait_::ExchangeClient;
-use super::mode::ExecutionGate;
 
 /// Paper executor — simulates order execution.
 pub struct PaperExecutor;
@@ -85,7 +85,8 @@ impl<E: ExchangeClient> TradeExecutor<E> {
     pub async fn execute(&self, request: &PlaceOrderRequest) -> Result<Order> {
         if !self.gate.is_allowed(request.execution_mode) {
             return Err(domain::error::Error::ModeViolation(format!(
-                "execution mode {:?} not allowed", request.execution_mode
+                "execution mode {:?} not allowed",
+                request.execution_mode
             )));
         }
 

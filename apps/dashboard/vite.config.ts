@@ -12,4 +12,20 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'vendor-react':   ['react', 'react-dom'],
+          'vendor-antd':    ['antd', '@ant-design/icons'],
+          'vendor-router':  ['react-router-dom'],
+          'vendor-query':   ['@tanstack/react-query'],
+          'vendor-recharts':['recharts'],
+          'vendor-dayjs':   ['dayjs'],
+          'vendor-axios':   ['axios'],
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1200, // antd alone is ~1MB; gzipped it's ~330KB — acceptable
+  },
 });

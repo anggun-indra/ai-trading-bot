@@ -4,8 +4,8 @@ use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use domain::types::*;
 use domain::enums::*;
+use domain::types::*;
 
 /// Journal repository — persists and queries journal entries.
 pub struct JournalRepository {
@@ -72,7 +72,8 @@ impl JournalRepository {
             decision,
             reason,
             None,
-        ).await
+        )
+        .await
     }
 
     /// Record an order event.
@@ -91,7 +92,8 @@ impl JournalRepository {
             decision,
             reason,
             None,
-        ).await
+        )
+        .await
     }
 
     /// Record a risk rejection.
@@ -110,7 +112,8 @@ impl JournalRepository {
             "REJECTED",
             &reason,
             Some(serde_json::json!({ "violations": violations })),
-        ).await
+        )
+        .await
     }
 
     /// Get recent journal entries.
@@ -129,7 +132,11 @@ impl JournalRepository {
     }
 
     /// Record a system event (e.g. emergency stop, resume).
-    pub async fn record_system_event(&self, decision: &str, reason: &str) -> Result<JournalEntry, sqlx::Error> {
+    pub async fn record_system_event(
+        &self,
+        decision: &str,
+        reason: &str,
+    ) -> Result<JournalEntry, sqlx::Error> {
         self.record(
             "system",
             None,
@@ -139,7 +146,8 @@ impl JournalRepository {
             decision,
             reason,
             None,
-        ).await
+        )
+        .await
     }
 
     /// List journal entries (alias for get_recent, used by API handler).
@@ -163,21 +171,51 @@ impl JournalRepository {
         );
 
         let mut idx: i32 = 1;
-        if event_type.is_some() { sql.push_str(&format!(" AND event_type = ${}", idx)); idx += 1; }
-        if decision.is_some() { sql.push_str(&format!(" AND decision = ${}", idx)); idx += 1; }
-        if pair.is_some() { sql.push_str(&format!(" AND pair = ${}", idx)); idx += 1; }
-        if from.is_some() { sql.push_str(&format!(" AND created_at >= ${}", idx)); idx += 1; }
-        if to.is_some() { sql.push_str(&format!(" AND created_at <= ${}", idx)); idx += 1; }
+        if event_type.is_some() {
+            sql.push_str(&format!(" AND event_type = ${}", idx));
+            idx += 1;
+        }
+        if decision.is_some() {
+            sql.push_str(&format!(" AND decision = ${}", idx));
+            idx += 1;
+        }
+        if pair.is_some() {
+            sql.push_str(&format!(" AND pair = ${}", idx));
+            idx += 1;
+        }
+        if from.is_some() {
+            sql.push_str(&format!(" AND created_at >= ${}", idx));
+            idx += 1;
+        }
+        if to.is_some() {
+            sql.push_str(&format!(" AND created_at <= ${}", idx));
+            idx += 1;
+        }
         sql.push_str(&format!(" ORDER BY created_at DESC LIMIT ${}", idx));
 
         // Now build query (no aliasing issue since sql is fully built)
         let mut q = sqlx::query_as::<_, JournalRow>(&sql);
         idx = 1;
-        if let Some(et) = event_type { q = q.bind(et); idx += 1; }
-        if let Some(d) = decision { q = q.bind(d); idx += 1; }
-        if let Some(p) = pair { q = q.bind(p); idx += 1; }
-        if let Some(f) = from { q = q.bind(f); idx += 1; }
-        if let Some(t) = to { q = q.bind(t); idx += 1; }
+        if let Some(et) = event_type {
+            q = q.bind(et);
+            idx += 1;
+        }
+        if let Some(d) = decision {
+            q = q.bind(d);
+            idx += 1;
+        }
+        if let Some(p) = pair {
+            q = q.bind(p);
+            idx += 1;
+        }
+        if let Some(f) = from {
+            q = q.bind(f);
+            idx += 1;
+        }
+        if let Some(t) = to {
+            q = q.bind(t);
+            idx += 1;
+        }
         q = q.bind(limit);
 
         let rows = q.fetch_all(&self.pool).await?;

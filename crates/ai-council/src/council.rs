@@ -3,10 +3,10 @@
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
-use domain::types::*;
-use domain::enums::*;
 use super::agents::*;
 use super::AgentResponse;
+use domain::enums::*;
+use domain::types::*;
 
 /// Council review result.
 #[derive(Debug, Clone)]
@@ -38,11 +38,7 @@ impl Council {
     }
 
     /// Review a signal with all agents.
-    pub async fn review(
-        &self,
-        signal: &TradingSignal,
-        ticker: Option<&Ticker>,
-    ) -> CouncilResult {
+    pub async fn review(&self, signal: &TradingSignal, ticker: Option<&Ticker>) -> CouncilResult {
         let mut responses = Vec::with_capacity(self.agents.len());
 
         for agent in &self.agents {
@@ -57,8 +53,14 @@ impl Council {
         }
 
         // Aggregate votes
-        let approve_count = responses.iter().filter(|r| r.vote == CouncilVote::Approve).count();
-        let reject_count = responses.iter().filter(|r| r.vote == CouncilVote::Reject).count();
+        let approve_count = responses
+            .iter()
+            .filter(|r| r.vote == CouncilVote::Approve)
+            .count();
+        let reject_count = responses
+            .iter()
+            .filter(|r| r.vote == CouncilVote::Reject)
+            .count();
 
         let final_vote = if reject_count > approve_count {
             CouncilVote::Reject
@@ -68,12 +70,11 @@ impl Council {
             CouncilVote::Abstain
         };
 
-        let total_confidence: f64 = responses.iter()
-            .map(|r| r.confidence)
-            .sum::<f64>() / responses.len() as f64;
+        let total_confidence: f64 =
+            responses.iter().map(|r| r.confidence).sum::<f64>() / responses.len() as f64;
 
-        let consensus_reached = approve_count == self.agents.len()
-            || reject_count == self.agents.len();
+        let consensus_reached =
+            approve_count == self.agents.len() || reject_count == self.agents.len();
 
         CouncilResult {
             signal_id: signal.id,
